@@ -5,7 +5,10 @@ description = "Project template"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "datasets>=5.2.0",
+    "pandas>=3.1.2",
     "pydantic-settings>=2.4",
+    "scikit-learn>=1.9.1",
 ]
 
 [dependency-groups]
