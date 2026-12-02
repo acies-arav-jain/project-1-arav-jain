@@ -1,0 +1,12 @@
+Brief label definitions, based on the intents and example tickets:
+ - ACCOUNT: Feedback related to managing user accounts, including creating or deleting accounts, updating account information, recovering passwords, resolving registration problems, and switching between account types or subscription tiers.
+ - CANCEL: Feedback concerning cancellation or early termination fees, including enquiries about applicable charges, withdrawal penalties, and fees associated with terminating a service or subscription.
+ - CONTACT: Feedback related to reaching the company's customer support, including enquiries about customer service availability, contact hours, and requests to speak directly with a human representative or support agent.
+ - DELIVERY: Feedback concerning delivery methods and timelines, including enquiries about available shipping options and how long customers can expect their orders to take to arrive.
+ - FEEDBACK: Feedback related to sharing customer opinions and experiences with the company, including submitting complaints about products or services and writing or posting reviews.
+ - INVOICE: Feedback concerning accessing and obtaining invoices, including locating, viewing, retrieving, and downloading invoices or bills associated with purchases or transactions.
+ - ORDER: Feedback related to managing purchases and orders, including placing new orders, modifying existing orders, cancelling purchases, and tracking order status.
+ - PAYMENT: Feedback concerning payment methods and payment-related problems, including enquiries about accepted payment options and reporting issues or errors encountered during payment transactions.
+ - REFUND: Feedback related to the refund process, including understanding refund eligibility and policies, requesting reimbursement for purchases, and checking the status or progress of refund requests.
+ - SHIPPING: Feedback concerning the management of shipping addresses, including adding or setting up new delivery addresses and modifying existing shipping addresses.
+ - SUBSCRIPTION: Feedback related to subscribing to or unsubscribing from the company's newsletter, including enquiries about newsletter subscriptions and managing newsletter preferences.
