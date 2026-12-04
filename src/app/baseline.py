@@ -91,5 +91,16 @@ def main():
     print(f"\nMedian Latency: {median_latency:.4f} ms")
     print(f"Slowest 95th Percentile Latency: {slowest_95_latency:.4f} ms")
 
+    predictions_df = pd.DataFrame({
+        "text":X_val.to_numpy(),
+        "actual_label":y_val.to_numpy(),
+        "predicted_label":y_pred
+    })
+
+    mistakes = predictions_df[predictions_df["actual_label"] != predictions_df["predicted_label"]]
+    print(f"\nTotal number of incorrect predictions = {len(mistakes)}")
+    print(f"\nIncorrect Predictions:")
+    print(mistakes.to_string(index=False))
+
 if __name__ == "__main__":
     main()
