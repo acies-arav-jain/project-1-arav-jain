@@ -1,13 +1,14 @@
 import argparse
-import pandas as pd
-import time
-import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.svm import LinearSVC
-from sklearn.pipeline import Pipeline
+from pathlib import Path
 
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import Pipeline
+from sklearn.svm import LinearSVC
+
+from app.baseline import latency, validate_ngram_range
 from app.metrics import score_classifier
-from app.baseline import validate_ngram_range, latency
+
 
 def linear_svc(n_gram_range: tuple = (1, 1)):
     model = Pipeline([
@@ -20,20 +21,28 @@ def linear_svc(n_gram_range: tuple = (1, 1)):
     return model
 
 def main():
-    parser = argparse.ArgumentParser(description="""Train and Evaluate the performance of a TF-IDF + 
-    Linear SVC model.""")
+    parser = argparse.ArgumentParser(
+        description="""Train and Evaluate the performance of a TF-IDF + Linear SVC model.""")
     parser.add_argument(
-        "--min-ngram", type=int, default=1, help="Minimum n-gram size for TF-IDF vectorization (default: 1)"
+        "--min-ngram",
+        type=int,
+        default=1,
+        help="Minimum n-gram size for TF-IDF vectorization (default: 1)"
     )
     parser.add_argument(
-        "--max-ngram", type=int, default=1, help="Maximum n-gram size for TF-IDF vectorization (default: 1)"
+        "--max-ngram", 
+        type=int, 
+        default=1, 
+        help="Maximum n-gram size for TF-IDF vectorization (default: 1)"
     )
 
     args = parser.parse_args()
     n_gram_range = validate_ngram_range(args.min_ngram, args.max_ngram)
 
-    train_df = pd.read_csv(r"C:\Users\Arav Jain\Laptop backup recovery\Documents\GenAI Priority Training\project-1-arav-jain\data\train.csv")
-    val_df = pd.read_csv(r"C:\Users\Arav Jain\Laptop backup recovery\Documents\GenAI Priority Training\project-1-arav-jain\data\val.csv")
+    project_root = Path(__file__).resolve().parents[2]
+    data_dir = project_root / "data"
+    train_df = pd.read_csv(data_dir / "train.csv")
+    val_df = pd.read_csv(data_dir / "val.csv")
 
     X_train, y_train = train_df["text"], train_df["label"]
     X_val, y_val = val_df["text"], val_df["label"]
@@ -71,7 +80,7 @@ def main():
     
     mistakes = predictions_df[predictions_df["actual_label"] != predictions_df["predicted_label"]]
     print(f"\nTotal number of incorrect predictions = {len(mistakes)}")
-    print(f"\nIncorrect Predictions:")
+    print("\nIncorrect Predictions:")
     print(mistakes.to_string(index=False))
 
 if __name__ == "__main__":

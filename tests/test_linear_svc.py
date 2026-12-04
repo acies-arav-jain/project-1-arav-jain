@@ -1,9 +1,8 @@
 # tests/test_linear_svc.py
 
 import pytest
-
-from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.pipeline import Pipeline
 from sklearn.svm import LinearSVC
 
 from app.linear_svc import linear_svc
