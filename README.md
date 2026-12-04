@@ -38,9 +38,29 @@ flowchart TD
 The baseline trains on `train.csv` and evaluates on `val.csv`. `test.csv` and its
 500-row `test_llm.csv` sample are held out and are not used by the current baseline.
 
-## Trade-offs
+## How to run
 
-What was chosen over what, and why.
+### TF-IDF + Logistic Regression
+
+```bash
+cp .env.example .env      # fill in real values
+uv sync                   # install dependencies
+uv run python -m app.baseline # run the app
+uv run ruff check .       # lint
+uv run ruff format --check .
+uv run pytest             # tests
+```
+
+### TF-IDF + Linear Support Vector Classification
+
+```bash
+cp .env.example .env      # fill in real values
+uv sync                   # install dependencies
+uv run python -m app.linear_svc # run the app
+uv run ruff check .       # lint
+uv run ruff format --check .
+uv run pytest             # tests
+```
 
 ## Results
 
@@ -52,13 +72,47 @@ What was chosen over what, and why.
 | Unigrams + Bigrams            | 0.9965   | 0.9967   | 0.3243                 | 1.1999                     | 13                              |                        |
 | Unigrams + Bigrams + Trigrams | 0.9962   | 0.9963   | 0.3272                 | 0.4068                     | 14                              |                        |
 
-## How to run
+### TF-IDF + Linear Support Vector Classification
 
-```bash
-cp .env.example .env      # fill in real values
-uv sync                   # install dependencies
-uv run python -m app.main # run the app
-uv run ruff check .       # lint
-uv run ruff format --check .
-uv run pytest             # tests
-```
+| N-gram Confirguration         | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Number of Incorrect Predictions | Cost per 1,000 tickets |
+| ----------------------------- | -------- | -------- | ---------------------- | -------------------------- | ------------------------------- | ---------------------- |
+| Unigrams only                 | 0.9981   | 0.9982   | 0.3247                 | 0.5066                     | 7                               |                        |
+| Unigrams + Bigrams            | 0.9981   | 0.9982   | 0.3525                 | 0.9033                     | 7                               |                        |
+| Unigrams + Bigrams + Trigrams | 0.9981   | 0.9982   | 0.3141                 | 0.4125                     | 7                               |                        |
+
+## Recommendations
+
+### 1. Which Approach to use?
+
+I would deploy **TF-IDF + Linear SVC with unigrams only**, because it achieves higher classification performance than TF-IDF + Logistic Regression, makes fewer mistakes, and has comparable or better inference latency.
+
+### 2. Evidence Supporting this recommendation
+
+* **Better Classification: Linear** SVC makes 4 fewer mistakes than Logistic Regression Approach in classifying 3,695 validation tickets.
+* **Better class performance**: Its Macro F1 is higher, suggesting a slight improvement across the different ticket categories.
+* **Comparable speed:** Its median latency is marginally lower, and its P95 latency is also lower.
+
+### 3. Error Analysis
+
+
+### 4. What would change the approach?
+
+There are a few circumstances in which I would reconsider deploying Linear SVC:
+
+- **New ticket categories are introduced frequently**
+
+  - Both models need labelled examples and retraining for new categories.
+  - I would investigate embedding-based approaches or zero-shot classification.
+- **Little or no labelled training data is available**
+
+  - TF-IDF + Linear SVC relies on labelled examples.
+  - Sentence Transformers or zero-shot LLM classification may be more suitable.
+- **Much stricter latency requirements**
+
+  - I would benchmark both models under actual production loads, including preprocessing and concurrent requests.
+- **Ticket language becomes more varied**
+
+  - I would investigate character n-grams, FastText or Sentence Transformers to improve handling of misspellings and semantic variation.
+- **Misclassifying certain categories has a higher business cost**
+
+  - I would consider class-specific precision, recall, and business-weighted error costs rather than relying only on overall accuracy.
