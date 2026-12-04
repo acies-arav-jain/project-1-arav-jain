@@ -46,11 +46,11 @@ What was chosen over what, and why.
 
 ### TF-IDF + Logistic Regression
 
-| N-gram Configuration          | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Cost per 1,000 tickets |
-| ----------------------------- | -------- | -------- | ---------------------- | -------------------------- | ---------------------- |
-| Unigrams Only                 | 0.9970   | 0.9971   | 0.3279                 | 0.5811                     |                        |
-| Unigrams + Bigrams            | 0.9965   | 0.9967   | 0.3243                 | 1.1999                     |                        |
-| Unigrams + Bigrams + Trigrams | 0.9962   | 0.9963   | 0.3272                 | 0.4068                     |                        |
+| N-gram Configuration          | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Number of Incorrect Predictions | Cost per 1,000 tickets |
+| ----------------------------- | -------- | -------- | ---------------------- | -------------------------- | ------------------------------- | ---------------------- |
+| Unigrams Only                 | 0.9970   | 0.9971   | 0.3279                 | 0.5811                     | 11                              |                        |
+| Unigrams + Bigrams            | 0.9965   | 0.9967   | 0.3243                 | 1.1999                     | 13                              |                        |
+| Unigrams + Bigrams + Trigrams | 0.9962   | 0.9963   | 0.3272                 | 0.4068                     | 14                              |                        |
 
 ## How to run
 
