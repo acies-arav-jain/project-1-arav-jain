@@ -73,17 +73,19 @@ def main():
     data_dir = project_root / "data"
     train_df = pd.read_csv(data_dir / "train.csv")
     val_df = pd.read_csv(data_dir / "val.csv")
+    test_df = pd.read_csv(data_dir / "test.csv")
 
     X_train, y_train = train_df["text"], train_df["label"]
     X_val, y_val = val_df["text"], val_df["label"]
+    X_test, y_test = test_df["text"], test_df["label"]
 
     model = baseline(n_gram_range)
     model.fit(X_train, y_train)
 
-    y_pred = model.predict(X_val)
+    y_pred = model.predict(X_test)
 
     results = score_classifier(
-        y_true=y_val,
+        y_true=y_test,
         y_pred=y_pred,
         labels=list(train_df["label"].unique())
     )
@@ -99,13 +101,13 @@ def main():
     print("Labels:", results["matrix_labels"])
     print(results["confusion_matrix"])
 
-    median_latency, slowest_95_latency = latency(model, X_val, n_requests=50)
+    median_latency, slowest_95_latency = latency(model, X_test, n_requests=50)
     print(f"\nMedian Latency: {median_latency:.4f} ms")
     print(f"Slowest 95th Percentile Latency: {slowest_95_latency:.4f} ms")
 
     predictions_df = pd.DataFrame({
-        "text":X_val.to_numpy(),
-        "actual_label":y_val.to_numpy(),
+        "text":X_test.to_numpy(),
+        "actual_label":y_test.to_numpy(),
         "predicted_label":y_pred
     })
 

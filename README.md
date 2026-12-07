@@ -59,10 +59,10 @@ uv sync                   # install dependencies
 uv run python -m app.linear_svc # run the app
 uv run ruff check .       # lint
 uv run ruff format --check .
-uv run pytest             # tests
+uv run pytest             # tes
 ```
 
-## Results
+## Validation Set Results
 
 ### TF-IDF + Logistic Regression
 
@@ -80,6 +80,24 @@ uv run pytest             # tests
 | Unigrams + Bigrams            | 0.9981   | 0.9982   | 0.3525                 | 0.9033                     | 7                               |                        |
 | Unigrams + Bigrams + Trigrams | 0.9981   | 0.9982   | 0.3141                 | 0.4125                     | 7                               |                        |
 
+## Test Set Results
+
+### TF-IDF + Logistic Regression
+
+| N-gram configuration          | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Number of Incorrect Predictions | Cost per 1,000 tickets |
+| ----------------------------- | -------- | -------- | ----------------------- | -------------------------- | ------------------------------- | ---------------------- |
+| Unigrams only                 | 0.9978   | 0.9982   | 0.6631                  | 1.7167                     | 8                               |                        |
+| Unigrams + Bigrams            | 0.9968   | 0.9970   | 0.4542                  | 1.0805                     | 12                              |                        |
+| Unigrams + Bigrams + Trigrams | 0.9968   | 0.9970   | 0.8464                  | 2.3721                     | 12                              |                        |
+
+### TF-IDF + Linear Support Vector Classification
+
+| N-gram configuration          | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Number of Incorrect Predictions | Cost per 1,000 tickets |
+| ----------------------------- | -------- | -------- | ---------------------- | -------------------------- | ------------------------------- | ---------------------- |
+| Unigrams only                 | 0.9986   | 0.9988   | 0.4410                 | 0.7775                     | 5                               |                        |
+| Unigrams + Bigrams            | 0.9984   | 0.9984   | 0.3647                 | 0.6444                     | 6                               |                        |
+| Unigrams + Bigrams + Trigrams | 0.9981   | 0.9982   | 0.5528                 | 1.1774                     | 7                               |                        |
+
 ## Recommendations
 
 ### 1. Which Approach to use?
@@ -88,31 +106,25 @@ I would deploy **TF-IDF + Linear SVC with unigrams only**, because it achieves h
 
 ### 2. Evidence Supporting this recommendation
 
-* **Better Classification: Linear** SVC makes 4 fewer mistakes than Logistic Regression Approach in classifying 3,695 validation tickets.
-* **Better class performance**: Its Macro F1 is higher, suggesting a slight improvement across the different ticket categories.
-* **Comparable speed:** Its median latency is marginally lower, and its P95 latency is also lower.
+* **Better Classification:** LinearSVC makes 3 fewer mistakes than Logistic Regression on the test set, producing only 5 incorrect predictions compared with 8 for Logistic Regression. It also achieves higher accuracy (99.86% vs. 99.78%).
+* **Better class performance**: Its Macro F1 score is higher (0.9988 vs. 0.9982), suggesting better overall performance across the different ticket categories.
+* **Better speed:** LinearSVC has a lower median latency of 0.4410 ms compared with 0.6631 ms for Logistic Regression. Its 95th-percentile latency is also lower (0.7775 ms vs. 1.7167 ms), indicating more consistent prediction times.
 
 ### 3. Error Analysis
 
-
 ### 4. What would change the approach?
 
-There are a few circumstances in which I would reconsider deploying Linear SVC:
+There are a few circumstances in which I would reconsider deploying LinearSVC:
 
-- **New ticket categories are introduced frequently**
-
-  - Both models need labelled examples and retraining for new categories.
-  - I would investigate embedding-based approaches or zero-shot classification.
-- **Little or no labelled training data is available**
-
-  - TF-IDF + Linear SVC relies on labelled examples.
-  - Sentence Transformers or zero-shot LLM classification may be more suitable.
-- **Much stricter latency requirements**
-
-  - I would benchmark both models under actual production loads, including preprocessing and concurrent requests.
-- **Ticket language becomes more varied**
-
-  - I would investigate character n-grams, FastText or Sentence Transformers to improve handling of misspellings and semantic variation.
-- **Misclassifying certain categories has a higher business cost**
-
-  - I would consider class-specific precision, recall, and business-weighted error costs rather than relying only on overall accuracy.
+* **New ticket categories are introduced frequently**
+  * Both models need labelled examples and retraining for new categories.
+  * I would investigate embedding-based approaches or zero-shot classification.
+* **Little or no labelled training data is available**
+  * TF-IDF + LinearSVC relies on labelled examples.
+  * Sentence Transformers or zero-shot LLM classification may be more suitable.
+* **Much stricter latency requirements**
+  * I would benchmark both models under actual production loads, including preprocessing and concurrent requests.
+* **Ticket language becomes more varied**
+  * I would investigate character n-grams, FastText or Sentence Transformers to improve handling of misspellings and semantic variation.
+* **Misclassifying certain categories has a higher business cost**
+  * I would consider class-specific precision, recall, and business-weighted error costs rather than relying only on overall accuracy.
