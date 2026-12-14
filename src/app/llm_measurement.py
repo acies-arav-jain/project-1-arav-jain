@@ -24,7 +24,6 @@ def measure_approach(test_df, approach, examples=None):
     print(f"\nMeasuring {approach.replace('_', ' ').title()}...")
 
     for _, row in sample_df.iterrows():
-
         if approach == "zero_shot":
             prompt = build_zero_shot_prompt(row["text"])
         else:
@@ -34,13 +33,15 @@ def measure_approach(test_df, approach, examples=None):
 
         prediction = parse_prediction(response.text)
 
-        results.append({
-            "actual_label": row["label"],
-            "predicted_label": prediction,
-            "latency_ms": response.latency_s * 1000,
-            "input_tokens": response.input_tokens,
-            "output_tokens": response.output_tokens,
-        })
+        results.append(
+            {
+                "actual_label": row["label"],
+                "predicted_label": prediction,
+                "latency_ms": response.latency_s * 1000,
+                "input_tokens": response.input_tokens,
+                "output_tokens": response.output_tokens,
+            }
+        )
 
     return pd.DataFrame(results)
 

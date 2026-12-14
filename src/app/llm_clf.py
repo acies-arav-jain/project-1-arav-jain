@@ -11,6 +11,7 @@ load_dotenv()
 api_key = os.getenv("LLM_API_KEY")
 model = os.getenv("LLM_MODEL")
 
+
 def load_label_definitions():
     project_root = Path(__file__).resolve().parents[2]
     data_dir = project_root / "data"
@@ -42,10 +43,10 @@ INVALID_OUTPUT = "INVALID_OUTPUT"
 # 2. Build zero-shot prompt
 # --------------------------------------------------
 
+
 def build_zero_shot_prompt(text):
     categories = "\n".join(
-        f"- {label}: {definition}"
-        for label, definition in LABEL_DEFINITIONS.items()
+        f"- {label}: {definition}" for label, definition in LABEL_DEFINITIONS.items()
     )
 
     prompt = f"""
@@ -71,6 +72,7 @@ Instructions:
 # 3. Select few-shot examples
 # --------------------------------------------------
 
+
 def load_few_shot_examples(train_df, n_per_label=2):
     examples = (
         train_df.groupby("label", group_keys=False)
@@ -85,19 +87,16 @@ def load_few_shot_examples(train_df, n_per_label=2):
 # 4. Build few-shot prompt
 # --------------------------------------------------
 
+
 def build_few_shot_prompt(text, examples):
     categories = "\n".join(
-        f"- {label}: {definition}"
-        for label, definition in LABEL_DEFINITIONS.items()
+        f"- {label}: {definition}" for label, definition in LABEL_DEFINITIONS.items()
     )
 
     example_text = ""
 
     for _, row in examples.iterrows():
-        example_text += (
-            f"\nMessage: {row['text']}\n"
-            f"Correct category: {row['label']}\n"
-        )
+        example_text += f"\nMessage: {row['text']}\nCorrect category: {row['label']}\n"
 
     prompt = f"""
 Classify the following customer support message into exactly one category.
@@ -128,6 +127,7 @@ Category:
 # 5. Parse and validate LLM predictions
 # --------------------------------------------------
 
+
 def parse_prediction(response_text):
     if not response_text:
         return INVALID_OUTPUT
@@ -144,6 +144,7 @@ def parse_prediction(response_text):
 # 6. Zero-shot classification
 # --------------------------------------------------
 
+
 def classify_zero_shot(text):
     prompt = build_zero_shot_prompt(text)
 
@@ -156,6 +157,7 @@ def classify_zero_shot(text):
 # 7. Few-shot classification
 # --------------------------------------------------
 
+
 def classify_few_shot(text, examples):
     prompt = build_few_shot_prompt(text, examples)
 
@@ -167,6 +169,7 @@ def classify_few_shot(text, examples):
 # --------------------------------------------------
 # 8. Main function
 # --------------------------------------------------
+
 
 def main():
     project_root = Path(__file__).resolve().parents[2]
@@ -192,7 +195,6 @@ def main():
 
     # Run both approaches on the same test tickets
     for index, text in enumerate(test_llm_df["text"], start=1):
-
         zero_shot_prediction = classify_zero_shot(text)
         few_shot_prediction = classify_few_shot(text, examples)
 
@@ -200,10 +202,7 @@ def main():
         few_shot_predictions.append(few_shot_prediction)
 
         if index % 25 == 0 or index == len(test_llm_df):
-            print(
-                f"Classified {index}/{len(test_llm_df)} tickets "
-                "using both approaches."
-            )
+            print(f"Classified {index}/{len(test_llm_df)} tickets using both approaches.")
 
     # Store predictions
     results_df = test_llm_df.copy()

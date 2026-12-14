@@ -1,4 +1,3 @@
-
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
 
@@ -21,8 +20,7 @@ def score_classifier(y_true: list[str], y_pred: list[str], labels: list[str]):
     )
 
     predictions_for_matrix = [
-        prediction if prediction in labels else "INVALID"
-        for prediction in y_pred
+        prediction if prediction in labels else "INVALID" for prediction in y_pred
     ]
 
     matrix_labels = list(labels)

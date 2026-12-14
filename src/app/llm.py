@@ -37,7 +37,7 @@ def _call_provider(request: dict, settings) -> LLMResult:
 
     client = anthropic.Anthropic(
         api_key=settings.llm_api_key.get_secret_value(),
-        base_url = "https://openrouter.ai/api",
+        base_url="https://openrouter.ai/api",
         timeout=settings.llm_timeout_seconds,
         max_retries=settings.llm_max_retries,
     )

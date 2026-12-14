@@ -12,14 +12,14 @@ from app.metrics import score_classifier
 
 
 def baseline(n_gram_range: tuple = (1, 1)):
-    model = Pipeline([
-        ('tfidf', TfidfVectorizer(ngram_range=n_gram_range)),
-        ('classifier', LogisticRegression(
-            max_iter=1000,
-            random_state=42
-        ))
-    ])
+    model = Pipeline(
+        [
+            ("tfidf", TfidfVectorizer(ngram_range=n_gram_range)),
+            ("classifier", LogisticRegression(max_iter=1000, random_state=42)),
+        ]
+    )
     return model
+
 
 def validate_ngram_range(min_ngram: int, max_ngram: int) -> tuple:
     if min_ngram < 1 or max_ngram < 1:
@@ -28,7 +28,8 @@ def validate_ngram_range(min_ngram: int, max_ngram: int) -> tuple:
         raise ValueError("Minimum n-gram size cannot be greater than maximum n-gram size.")
     return (min_ngram, max_ngram)
 
-def latency(model, texts, n_requests = 50):
+
+def latency(model, texts, n_requests=50):
     """
     Measure the latency of the model for a given number of requests.
 
@@ -42,12 +43,13 @@ def latency(model, texts, n_requests = 50):
         start_time = time.perf_counter()
         model.predict([text])
         end_time = time.perf_counter()
-        latencies.append((end_time - start_time)*1000)  # Convert to milliseconds
+        latencies.append((end_time - start_time) * 1000)  # Convert to milliseconds
 
     median_latency = np.median(latencies)
     slowest_95_latency = np.percentile(latencies, 95)
 
     return median_latency, slowest_95_latency
+
 
 def main():
     parser = argparse.ArgumentParser(
@@ -57,13 +59,13 @@ def main():
         "--min-ngram",
         type=int,
         default=1,
-        help="Minimum n-gram size for TF-IDF vectorization (default: 1)"
+        help="Minimum n-gram size for TF-IDF vectorization (default: 1)",
     )
     parser.add_argument(
         "--max-ngram",
         type=int,
         default=1,
-        help="Maximum n-gram size for TF-IDF vectorization (default: 1)"
+        help="Maximum n-gram size for TF-IDF vectorization (default: 1)",
     )
 
     args = parser.parse_args()
@@ -85,9 +87,7 @@ def main():
     y_pred = model.predict(X_test)
 
     results = score_classifier(
-        y_true=y_test,
-        y_pred=y_pred,
-        labels=list(train_df["label"].unique())
+        y_true=y_test, y_pred=y_pred, labels=list(train_df["label"].unique())
     )
 
     print(f"\nN-gram range: {n_gram_range}")
@@ -105,16 +105,15 @@ def main():
     print(f"\nMedian Latency: {median_latency:.4f} ms")
     print(f"Slowest 95th Percentile Latency: {slowest_95_latency:.4f} ms")
 
-    predictions_df = pd.DataFrame({
-        "text":X_test.to_numpy(),
-        "actual_label":y_test.to_numpy(),
-        "predicted_label":y_pred
-    })
+    predictions_df = pd.DataFrame(
+        {"text": X_test.to_numpy(), "actual_label": y_test.to_numpy(), "predicted_label": y_pred}
+    )
 
     mistakes = predictions_df[predictions_df["actual_label"] != predictions_df["predicted_label"]]
     print(f"\nTotal number of incorrect predictions = {len(mistakes)}")
     print("\nIncorrect Predictions:")
     print(mistakes.to_string(index=False))
+
 
 if __name__ == "__main__":
     main()
