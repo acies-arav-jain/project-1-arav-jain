@@ -98,6 +98,23 @@ uv run pytest             # tes
 | Unigrams + Bigrams            | 0.9984   | 0.9984   | 0.3647                 | 0.6444                     | 6                               |                        |
 | Unigrams + Bigrams + Trigrams | 0.9981   | 0.9982   | 0.5528                 | 1.1774                     | 7                               |                        |
 
+### LLM Classification
+
+Model: `google/gemma-4-31b-it`. Results below are based on 500 saved test-set
+predictions for each approach.
+
+| Approach  | Accuracy | Macro F1 | Median Latency (in ms) | Slowest 5% latency (in ms) | Number of Incorrect Predictions | Cost per 1,000 tickets |
+| --------- | -------- | -------- | ---------------------- | -------------------------- | ------------------------------- | ---------------------- |
+| Zero-shot | 0.9660   | 0.9620   | 614.42                 | 2045.99                    | 17                              | $0.0278                |
+| Few-shot  | 0.9860   | 0.9832   | 591.60                 | 1081.66                    | 7                               | $0.0323                |
+
+Accuracy, macro F1, and incorrect-prediction counts use the 500 saved test-set
+predictions. Latency values come from `llm_measurement.py`, which measured 50
+uncached requests per approach; its 95th-percentile latency is shown as the
+slowest-5% latency. Estimated costs per 1,000 tickets use the average token
+counts from those 50 requests and rates of $0.096 per million input tokens and
+$0.296 per million output tokens.
+
 ## Recommendations
 
 ### 1. Which Approach to use?
