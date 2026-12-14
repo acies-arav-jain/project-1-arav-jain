@@ -4,8 +4,8 @@ import pandas as pd
 
 from app.llm import complete
 from app.llm_clf import (
-    build_zero_shot_prompt,
     build_few_shot_prompt,
+    build_zero_shot_prompt,
     load_few_shot_examples,
     parse_prediction,
 )
@@ -23,7 +23,7 @@ def measure_approach(test_df, approach, examples=None):
 
     print(f"\nMeasuring {approach.replace('_', ' ').title()}...")
 
-    for index, row in sample_df.iterrows():
+    for _, row in sample_df.iterrows():
 
         if approach == "zero_shot":
             prompt = build_zero_shot_prompt(row["text"])

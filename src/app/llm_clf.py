@@ -1,8 +1,10 @@
 import os
-from dotenv import load_dotenv
 from pathlib import Path
-from app.llm import complete
+
 import pandas as pd
+from dotenv import load_dotenv
+
+from app.llm import complete
 from app.metrics import score_classifier
 
 load_dotenv()
@@ -18,7 +20,7 @@ def load_label_definitions():
 
     label_definitions = {}
 
-    with open(definitions_file, "r", encoding="utf-8") as file:
+    with open(definitions_file, encoding="utf-8") as file:
         for line in file:
             line = line.strip()
 

@@ -72,11 +72,11 @@ def main():
     project_root = Path(__file__).resolve().parents[2]
     data_dir = project_root / "data"
     train_df = pd.read_csv(data_dir / "train.csv")
-    val_df = pd.read_csv(data_dir / "val.csv")
+    # val_df = pd.read_csv(data_dir / "val.csv")
     test_df = pd.read_csv(data_dir / "test.csv")
 
     X_train, y_train = train_df["text"], train_df["label"]
-    X_val, y_val = val_df["text"], val_df["label"]
+    # X_val, y_val = val_df["text"], val_df["label"]
     X_test, y_test = test_df["text"], test_df["label"]
 
     model = baseline(n_gram_range)
